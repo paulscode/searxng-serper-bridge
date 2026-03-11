@@ -30,7 +30,11 @@ RUN addgroup -g 1001 -S nodejs && \
 
 # Copy package files and install production dependencies only
 COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
+RUN npm ci --only=production && npm cache clean --force && \
+    rm -rf node_modules/onnxruntime-node && \
+    mkdir -p node_modules/onnxruntime-node && \
+    echo '{"name":"onnxruntime-node","main":"index.js"}' > node_modules/onnxruntime-node/package.json && \
+    echo 'module.exports = require("onnxruntime-web");' > node_modules/onnxruntime-node/index.js
 
 # Copy built application from builder stage
 COPY --from=builder /app/dist ./dist
